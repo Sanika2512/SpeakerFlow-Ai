@@ -15,6 +15,10 @@ SpeakFlow AI is a full-stack realtime public speaking trainer built with vanilla
 - MediaPipe Face Mesh eye-contact estimate
 - Animated circular confidence meter
 - Detailed saved speech report after each practice session
+- AI Practice Coach for HR, technical, internship, self-introduction, rapid-fire, speaking, and group discussion rounds
+- Adaptive AI interview questions based on branch, domain, role, difficulty, resume context, previous answers, and speaking metrics
+- AI feedback reports with communication, confidence, body language, fluency, grammar, clarity, energy, problem-solving, HR readiness, internship readiness, and overall performance scores
+- Optional OpenAI-powered feedback with a local rule-based fallback when no API key is configured
 - Cloudinary video upload endpoint for uploaded speech analysis
 - Socket.io realtime metric feedback between frontend and backend
 - Authenticated community with smart suggestions, follow/connect, realtime chat, groups, notifications, and WebRTC practice rooms
@@ -44,18 +48,21 @@ speakflow-ai/
     models/SpeechSession.js
     models/User.js
     routes/authRoutes.js
+    routes/aiPracticeRoutes.js
     routes/sessionRoutes.js
     routes/uploadRoutes.js
     routes/userRoutes.js
+    services/aiPracticeService.js
     sockets/index.js
     utils/analysis.js
     utils/seed.js
     utils/token.js
     app.js
     server.js
-  .env.example
   package.json
 ```
+
+## Live Demo Link
 
 ## Installation
 
@@ -65,10 +72,10 @@ speakflow-ai/
 npm install
 ```
 
-2. Create environment file:
+2. Create a `.env` file in the project root:
 
-```bash
-cp .env.example .env
+```powershell
+type nul > .env
 ```
 
 3. Fill `.env`:
@@ -83,7 +90,11 @@ CLIENT_URL=http://localhost:5000
 CLOUDINARY_CLOUD_NAME=your-cloud
 CLOUDINARY_API_KEY=your-key
 CLOUDINARY_API_SECRET=your-secret
+OPENAI_API_KEY=your-openai-api-key
+OPENAI_MODEL=gpt-4.1-mini
 ```
+
+`OPENAI_API_KEY` is optional. If it is not set, AI Practice still works with the built-in local feedback engine.
 
 4. Start MongoDB locally or use MongoDB Atlas.
 
@@ -151,12 +162,21 @@ password123
 - `SpeechSynthesisUtterance` speaks coaching such as “Avoid filler words”, “Speak more confidently”, “Slow down slightly”, and “Maintain eye contact”.
 - Feedback is throttled to avoid interrupting the speaker too often.
 
-### 8. Dashboard and Analytics
+### 8. AI Practice Coach
+
+- `public/js/practice.js` powers the AI Practice workspace with camera, microphone, transcript, timer, text-answer mode, fullscreen mode, report download, and saved practice sessions.
+- Learners can choose HR, technical, internship, self-introduction, rapid-fire, speaking, and group discussion practice modes.
+- Practice setup supports student name, engineering branch, domain, technology, target role, difficulty, topic, and resume context.
+- `src/routes/aiPracticeRoutes.js` exposes authenticated AI Practice APIs for topics, next questions, and feedback.
+- `src/services/aiPracticeService.js` generates adaptive placement-style questions and structured feedback. It can call OpenAI when `OPENAI_API_KEY` is available, then falls back to local scoring if the API is unavailable.
+- AI Practice reports include strengths, improvement areas, recommended topics, motivational coaching, next question, progress comparison, and radar-chart scores.
+
+### 9. Dashboard and Analytics
 
 - `/api/sessions/dashboard` returns aggregate stats and progress data.
 - Chart.js draws confidence, eye-contact, and filler trends.
 
-### 9. Backend APIs
+### 10. Backend APIs
 
 ```txt
 POST /api/auth/register
@@ -164,6 +184,9 @@ POST /api/auth/login
 GET  /api/auth/me
 POST /api/auth/forgot-password
 POST /api/auth/reset-password
+GET  /api/ai-practice/topics
+POST /api/ai-practice/question
+POST /api/ai-practice/feedback
 GET  /api/sessions
 POST /api/sessions
 GET  /api/sessions/dashboard
@@ -184,10 +207,11 @@ POST /api/community/rooms
 
 All community APIs and Socket.io connections require JWT authentication. Non-logged-in users receive `401` and cannot access community data, chats, groups, rooms, profiles, or notifications.
 
-### 10. Deployment
+### 11. Deployment
 
 - Use MongoDB Atlas for `MONGO_URI`.
 - Use Cloudinary credentials for uploads.
+- Add `OPENAI_API_KEY` and `OPENAI_MODEL` on the hosting platform if you want OpenAI-generated AI Practice feedback.
 - Set `JWT_SECRET` to a strong random value.
 - Deploy the Node app to Render, Railway, Fly.io, or an equivalent Node host.
 - Set `CLIENT_URL` to your production domain.
